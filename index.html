@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VikzyCrash</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000;color:white}
+#particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.main{position:relative;z-index:1}
+@keyframes grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 8px rgba(255,0,0,.7))}50%{filter:drop-shadow(0 0 25px rgba(255,0,0,1))}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ping{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+@keyframes heartbeat{0%,100%{transform:scale(1)}25%{transform:scale(1.3)}40%{transform:scale(1.1)}}
+@keyframes spinSlow{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes shine{from{left:-100%}to{left:200%}}
+.hero{text-align:center;padding:20px 18px 8px}
+.hero-logo{width:115px;height:115px;margin:0 auto 12px;border-radius:30px;overflow:hidden;border:3px solid #ff0000;animation:glow 2s infinite,float 3s ease-in-out infinite;background:#111}
+.hero-logo img{width:100%;height:100%;object-fit:cover}
+.hero h1{font-size:38px;font-weight:900;background:linear-gradient(90deg,#ff0000,#fff,#ff0000,#fff,#ff0000);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:grad 2s linear infinite}
+.hero p{color:#888;font-size:11px;letter-spacing:3px;margin-top:5px;font-weight:800}
+.hero .status{display:inline-block;margin-top:11px;background:#0a1a0a;border:1px solid #1a4a1a;color:#00ff00;font-size:12px;font-weight:900;padding:6px 14px;border-radius:20px}
+.tabs{display:flex;gap:8px;padding:12px 14px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs label{flex:0 0 auto;min-width:90px;padding:12px 10px;border-radius:18px;font-weight:900;font-size:12px;cursor:pointer;background:#1a1a1a;color:#ccc;text-align:center}
+input[name="tab"]{display:none}
+/* INI KUNCINYA - TANPA JS, PAKE CSS DOANG */
+.page{display:none;padding:0 18px 30px;animation:fadeUp .3s ease}
+#r-bug:checked ~ .tabs label[for="r-bug"],
+#r-gps:checked ~ .tabs label[for="r-gps"],
+#r-term:checked ~ .tabs label[for="r-term"],
+#r-bank:checked ~ .tabs label[for="r-bank"],
+#r-health:checked ~ .tabs label[for="r-health"],
+#r-anim:checked ~ .tabs label[for="r-anim"]{background:white;color:black}
+#r-bug:checked ~ .pages #page-bug{display:block}
+#r-gps:checked ~ .pages #page-gps{display:block}
+#r-term:checked ~ .pages #page-term{display:block}
+#r-bank:checked ~ .pages #page-bank{display:block}
+#r-health:checked ~ .pages #page-health{display:block}
+#r-anim:checked ~ .pages #page-anim{display:block}
+.section-title{font-size:15px;font-weight:900;margin:6px 0 12px;border-left:4px solid #ff0000;padding-left:10px}
+.box{background:#0d0d0d;border:1px solid #222;border-radius:20px;padding:16px;margin-bottom:14px}
+label{font-size:11px;color:#888;font-weight:800}
+input,textarea,select{width:100%;padding:13px;border-radius:12px;background:#111;border:1px solid #333;color:white;outline:none;margin:6px 0 12px}
+textarea{height:60px;resize:none}
+.btn{width:100%;padding:14px;border:none;border-radius:13px;font-weight:900;font-size:13px;cursor:pointer;position:relative;overflow:hidden;margin-bottom:10px}
+.btn::after{content:'';position:absolute;top:0;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:shine 2.5s infinite}
+.bug-list{display:flex;flex-direction:column;gap:10px}
+.bug-item{background:#111;border:1px solid #2a2a2a;border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.bug-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.bug-item h3{font-size:14px}.bug-item p{font-size:11px;color:#888;margin-top:2px}
+.bug-item .arrow{margin-left:auto;font-size:18px;color:#666}
+#map{position:relative;height:250px;background:#0a1a0a;border:1px solid #2a4a2a;border-radius:14px;overflow:hidden;margin-top:12px;display:none;background-image:linear-gradient(#1a2a1a 1px,transparent 1px),linear-gradient(90deg,#1a2a1a 1px,transparent 1px);background-size:25px 25px}
+#dot{position:absolute;width:18px;height:18px;background:#ff0000;border-radius:50%;box-shadow:0 0 22px #ff0000;transition:1s;top:50%;left:50%}
+#ring{position:absolute;width:50px;height:50px;border:2px solid #ff0000;border-radius:50%;top:50%;left:50%;transform:translate(-50%,-50%);animation:ping 1s infinite}
+#hasil{display:none;text-align:center;margin-top:12px;background:#111;border:1px solid #333;padding:14px;border-radius:14px}
+#bar{width:100%;height:12px;background:#222;border-radius:20px;overflow:hidden;margin:10px 0}
+#fill{height:100%;width:0%;background:linear-gradient(90deg,#ff0000,#fff);transition:.3s}
+#terminal{font-family:monospace;background:#000;border:1px solid #1a4a1a;border-radius:14px;padding:14px;height:240px;overflow:hidden;font-size:12px;line-height:1.6;color:#00ff00}
+#notifPreview{display:none;background:white;color:black;border-radius:16px;padding:14px;margin-top:12px}
+.health-card{background:#111;border:1px solid #2a2a2a;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px}
+.health-card h2{font-size:28px}.health-card p{font-size:11px;color:#888;margin-top:4px}
+.heart{font-size:55px;animation:heartbeat 1s infinite;cursor:pointer}
+#animStage{position:relative;height:340px;background:#050510;border:1px solid #222;border-radius:18px;overflow:hidden;margin-top:12px}
+#animCanvas{position:absolute;inset:0;width:100%;height:100%}
+.animPP{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid white;box-shadow:0 0 40px rgba(255,255,255,.6);z-index:2;animation:float 3s ease-in-out infinite}
+.animPP img{width:100%;height:100%;object-fit:cover}
+.animRing{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:130px;height:130px;border:2px dashed rgba(255,255,255,.4);border-radius:50%;animation:spinSlow 10s linear infinite;z-index:1}
+.animBtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.animBtns button{padding:12px;border:none;border-radius:12px;font-weight:900;font-size:12px;cursor:pointer}
+footer{text-align:center;color:#555;font-size:11px;margin-top:10px;padding-bottom:20px}
+</style>
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="main">
+<div class="hero"><div class="hero-logo"><img src="https://github.com/vikxzy67.png"></div><h1>VIKZYCRASH</h1><p>BUG SYSTEM • BY VIKXZY</p><div class="status">● ONLINE • SERVER: INDONESIA</div></div>
+
+<input type="radio" name="tab" id="r-bug" checked>
+<input type="radio" name="tab" id="r-gps">
+<input type="radio" name="tab" id="r-term">
+<input type="radio" name="tab" id="r-bank">
+<input type="radio" name="tab" id="r-health">
+<input type="radio" name="tab" id="r-anim">
+
+<div class="tabs">
+<label for="r-bug">💥 BUG</label>
+<label for="r-gps">📡 GPS</label>
+<label for="r-term">💻 TERMINAL</label>
+<label for="r-bank">💸 BANK</label>
+<label for="r-health">❤️ SEHAT</label>
+<label for="r-anim">✨ ANIMASI</label>
+</div>
+
+<div class="pages">
+
+<div class="page" id="page-bug">
+<div class="box"><h3>🎯 TARGET</h3><label>NOMOR WA TARGET</label><input id="nomor" placeholder="62858xxxxxxx" type="tel"><label>PESAN</label><textarea id="kalimat" placeholder="woi hp lu kena bug..."></textarea></div>
+<div class="section-title">🔥 LIST BUG</div>
+<div class="bug-list">
+<div class="bug-item" onclick="kirim('CRASH WA')"><div class="bug-icon" style="background:#ff0000">💥</div><div><h3>BUG CRASH WA</h3><p>Bikin WA target nge-lag</p></div><div class="arrow">›</div></div>
+<div class="bug-item" onclick="kirim('RESET HP')"><div class="bug-icon" style="background:#00c853">🔄</div><div><h3>BUG RESET HP</h3><p>HP target ke-restart</p></div><div class="arrow">›</div></div>
+<div class="bug-item" onclick="kirim('FLASH + SUARA')"><div class="bug-icon" style="background:#2196F3">⚡</div><div><h3>BUG FLASH + SUARA</h3><p>Flash nyala + bunyi aneh</p></div><div class="arrow">›</div></div>
+<div class="bug-item" onclick="kirim('GLOBAL PUBLIK')"><div class="bug-icon" style="background:#222;border:1px solid #444">🌐</div><div><h3>BUG GLOBAL PUBLIK</h3><p>Bug buat semua nomor</p></div><div class="arrow">›</div></div>
+<div class="bug-item" onclick="kirim('SYAM MODE')"><div class="bug-icon" style="background:white;color:black">👑</div><div><h3>BUG SYAM MODE</h3><p>Mode paling ganas - VIP</p></div><div class="arrow">›</div></div>
+</div>
+<div id="hasil"><h2 id="judul">MENGIRIM...</h2><div id="bar"><div id="fill"></div></div><p id="persen">0%</p><p id="isi" style="color:#888;font-size:13px"></p></div>
+</div>
+
+<div class="page" id="page-gps"><div class="box"><h3>📡 GPS TRACKER</h3><label>NOMOR TARGET</label><input id="nomorGps" placeholder="62858xxxxxxx" type="tel"><button class="btn" style="background:white;color:black" onclick="lacak()">📡 LACAK LOKASI SEKARANG</button><div id="map"><div id="ring"></div><div id="dot"></div></div><div id="info" style="display:none;margin-top:12px;background:#111;border:1px solid #333;padding:12px;border-radius:12px;font-size:13px;line-height:1.8"></div><div id="log" style="font-size:11px;color:#00ff00;margin-top:10px;font-family:monospace;line-height:1.6"></div></div></div>
+
+<div class="page" id="page-term"><div class="box"><h3>💻 HACKER TERMINAL - VISUAL</h3><div id="terminal">VIKZYCRASH TERMINAL v2.0<br>root@vikxzy:~$ _</div><button class="btn" style="background:#00ff00;color:black;margin-top:12px" onclick="hack()">▶ MULAI HACKING</button></div></div>
+
+<div class="page" id="page-bank"><div class="box"><h3>💸 FAKE NOTIF BANK</h3><label>NAMA BANK</label><select id="bank"><option>DANA</option><option>BRI - BRImo</option><option>BCA - m-BCA</option><option>GoPay</option><option>OVO</option></select><label>NOMINAL (Rp) - BISA LU SETTING</label><input id="nominal" placeholder="10000000" type="number"><label>NAMA PENGIRIM</label><input id="pengirim" placeholder="VIKXZY STORE" value="VIKXZY STORE"><button class="btn" style="background:#00c853;color:white" onclick="notifBank()">💸 BUAT NOTIF PALSU</button><div id="notifPreview"></div></div></div>
+
+<div class="page" id="page-health">
+<div class="health-card"><p>👟 LANGKAH HARI INI</p><h2 id="stepCount">0</h2><p id="stepKal">0 Kalori • 0.0 km</p><button class="btn" style="background:white;color:black;margin-top:10px" onclick="tambahLangkah()">👟 +1 LANGKAH</button></div>
+<div class="health-card"><p>❤️ TEST JANTUNG</p><div class="heart" onclick="tapJantung()">❤️</div><h2 id="bpm">-- BPM</h2><p id="jantungInfo" style="color:#00ff00;font-weight:800">Tap jantung 10x</p></div>
+<div class="box"><h3>⚖️ CEK BMI</h3><label>TINGGI (cm)</label><input id="tinggi" placeholder="170" type="number"><label>BERAT (kg)</label><input id="berat" placeholder="60" type="number"><button class="btn" style="background:white;color:black" onclick="cekBMI()">⚖️ HITUNG BMI</button><div id="bmiHasil" style="text-align:center;font-size:14px;margin-top:8px"></div></div>
+<div class="box"><h3>💧 MINUM AIR</h3><h2 style="text-align:center;margin:10px 0" id="airCount">0 / 8 Gelas 💧</h2><button class="btn" style="background:#2196F3;color:white" onclick="tambahAir()">💧 +1 GELAS</button></div>
+</div>
+
+<div class="page" id="page-anim">
+<div class="section-title">✨ VIKXZY ANIMATION</div>
+<div class="box"><p style="font-size:13px;color:#aaa;text-align:center">PP lu di tengah, efeknya muterin PP lu.<br>Tap layar buat ledakan!</p>
+<div id="animStage"><canvas id="animCanvas"></canvas><div class="animRing"></div><div class="animPP"><img src="https://github.com/vikxzy67.png"></div></div>
+<div class="animBtns">
+<button style="background:#ff5722;color:white" onclick="setAnim('meteor')">☄️ METEOR</button>
+<button style="background:#ff0080;color:white" onclick="setAnim('firework')">🎆 KEMBANG API</button>
+<button style="background:#7b2ff7;color:white" onclick="setAnim('galaxy')">🌌 GALAKSI</button>
+<button style="background:#2196F3;color:white" onclick="setAnim('rain')">🌧️ HUJAN</button>
+<button style="background:#00c853;color:white" onclick="setAnim('sakura')">🌸 SAKURA</button>
+<button style="background:white;color:black" onclick="setAnim('ledak')">💥 LEDAKAN</button>
+</div>
+<p id="animInfo" style="text-align:center;color:#888;font-size:12px;margin-top:10px">Mode: METEOR - Tap layar buat ledakan!</p>
+</div>
+</div>
+
+</div>
+<footer>© 2026 VIKZYCRASH - BY VIKXZY</footer>
+</div>
+
+<script>
+function kirim(tipe){let no=document.getElementById('nomor').value||"62858xxxx";let kal=document.getElementById('kalimat').value||"kena bug vikzycrash";let h=document.getElementById('hasil');h.style.display='block';document.getElementById('judul').innerText="MENGIRIM "+tipe+"...";let p=0,fill=document.getElementById('fill'),pers=document.getElementById('persen');let t=setInterval(()=>{p+=20;if(p>=100){p=100;clearInterval(t);document.getElementById('judul').innerText="😂 KENA PRANK!";document.getElementById('isi').innerText="Tenang, ini cuma prank. Ga ada yang kekirim ke "+no+". Pesan '"+kal+"' cuma muncul di HP lu doang!";if(navigator.vibrate) navigator.vibrate(200);}fill.style.width=p+"%";pers.innerText=p+"%";},300);h.scrollIntoView({behavior:'smooth'});}
+let kota=[["Palangkaraya, Kalteng","-2.21, 113.91"],["Jakarta, Monas","-6.17, 106.82"],["Surabaya","-7.25, 112.75"],["Bandung","-6.91, 107.60"],["Medan","3.59, 98.67"],["Banjarmasin","-3.32, 114.59"]];
+function lacak(){let no=document.getElementById('nomorGps').value||"62858xxxx";document.getElementById('map').style.display='block';document.getElementById('log').innerHTML="> Menghubungkan satelit...<br>> Mencari nomor "+no+"...";setTimeout(()=>{let p=kota[Math.floor(Math.random()*kota.length)];let x=Math.random()*80+10,y=Math.random()*70+10;document.getElementById('dot').style.left=x+"%";document.getElementById('dot').style.top=y+"%";document.getElementById('ring').style.left=x+"%";document.getElementById('ring').style.top=y+"%";let inf=document.getElementById('info');inf.style.display='block';inf.innerHTML="<b>TARGET:</b> "+no+"<br><b>LOKASI:</b> "+p[0]+"<br><b>KOORDINAT:</b> "+p[1]+"<br><b>STATUS:</b> <span style='color:#00ff00'>● BERGERAK</span>";document.getElementById('log').innerHTML+="> Lokasi ditemukan: "+p[0];},1000);}
+function hack(){let term=document.getElementById('terminal');let lines=["> Menghubungkan... OK","> Bypass firewall... OK","> Mencari target... DITEMUKAN","> Mengirim payload... 100%","> AKSES DITERIMA! 😂","> Ini cuma visual!"];let i=0;term.innerHTML="VIKZYCRASH TERMINAL v2.0<br>";let t=setInterval(()=>{if(i<lines.length){term.innerHTML+=lines[i]+"<br>";i++;}else{clearInterval(t);term.innerHTML+="root@vikxzy:~$ _";}},500);}
+function notifBank(){let bank=document.getElementById('bank').value;let nom=parseInt(document.getElementById('nominal').value||10000000).toLocaleString('id-ID');let peng=document.getElementById('pengirim').value||"VIKXZY STORE";let box=document.getElementById('notifPreview');box.style.display='block';box.innerHTML="<div style='display:flex;gap:10px;align-items:center'><div style='width:40px;height:40px;background:#00c853;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px'>💸</div><div><b>"+bank+"</b><div style='font-size:11px;color:#666'>Baru saja • "+peng+"</div></div></div><div style='margin-top:10px;font-size:14px'>Saldo masuk <b>Rp "+nom+"</b></div>";}
+let langkah=0,air=0;
+function tambahLangkah(){langkah++;document.getElementById('stepCount').innerText=langkah;document.getElementById('stepKal').innerText=Math.floor(langkah*0.04)+" Kalori • "+(langkah*0.0007).toFixed(2)+" km";}
+function tambahAir(){air++;if(air>8)air=8;document.getElementById('airCount').innerText=air+" / 8 Gelas 💧";}
+let taps=[];function tapJantung(){let now=Date.now();taps.push(now);if(taps.length>10)taps.shift();if(taps.length>=2){let diff=(taps[taps.length-1]-taps[0])/(taps.length-1);let bpm=Math.round(60000/diff);if(bpm>40&&bpm<180){document.getElementById('bpm').innerText=bpm+" BPM";document.getElementById('jantungInfo').innerText=bpm<60?"Santai banget":bpm>100?"Abis lari / deg-degan":"Normal ✅";}}}
+function cekBMI(){let t=parseFloat(document.getElementById('tinggi').value)/100;let b=parseFloat(document.getElementById('berat').value);if(!t||!b){document.getElementById('bmiHasil').innerText="Isi tinggi + berat dulu!";return;}let bmi=(b/(t*t)).toFixed(1);let kat=bmi<18.5?"Kurus":bmi>=25?"Lebih":"Normal ✅";document.getElementById('bmiHasil').innerHTML="BMI: <b>"+bmi+"</b> - "+kat;}
+let animMode='meteor',animParts=[],animStarted=false;
+let ac=document.getElementById('animCanvas'),actx=ac.getContext('2d');
+function setAnim(m){animMode=m;animParts=[];document.getElementById('animInfo').innerText="Mode: "+m.toUpperCase()+" - Tap layar buat ledakan!";startAnim();}
+function startAnim(){if(animStarted)return;animStarted=true;let stage=document.getElementById('animStage');function rs(){ac.width=stage.clientWidth;ac.height=stage.clientHeight}rs();window.addEventListener('resize',rs);
+stage.addEventListener('click',e=>{let r=stage.getBoundingClientRect();let x=e.clientX-r.left,y=e.clientY-r.top;for(let i=0;i<30;i++){animParts.push({x:x,y:y,vx:(Math.random()-0.5)*8,vy:(Math.random()-0.5)*8,r:Math.random()*3+1,life:1,color:['#fff','#ff0000','#ffeb3b','#00ff00','#00bcd4'][Math.floor(Math.random()*5)]});}});
+(function loop(){actx.clearRect(0,0,ac.width,ac.height);
+if(animMode=='meteor' && Math.random()<0.15){animParts.push({x:Math.random()*ac.width,y:-10,vx:-4-Math.random()*3,vy:4+Math.random()*3,r:2,life:1,type:'meteor',trail:[]});}
+if(animMode=='firework' && Math.random()<0.08){let x=Math.random()*ac.width,y=Math.random()*ac.height*0.5;let col=['#ff0000','#ffeb3b','#00ff00','#00bcd4','#ff00ff'][Math.floor(Math.random()*5)];for(let i=0;i<25;i++){let a=Math.random()*Math.PI*2,s=Math.random()*4+1;animParts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,r:2,life:1,color:col});}}
+if(animMode=='rain' && Math.random()<0.4){animParts.push({x:Math.random()*ac.width,y:-10,vx:-1,vy:10+Math.random()*5,r:1,life:1,color:'#2196F3'});}
+if(animMode=='sakura' && Math.random()<0.2){animParts.push({x:Math.random()*ac.width,y:-10,vx:(Math.random()-0.5)*2,vy:1+Math.random()*2,r:4,life:1,color:'#ff9eb5',type:'sakura'});}
+if(animMode=='galaxy' && Math.random()<0.3){animParts.push({x:ac.width/2,y:ac.height/2,vx:(Math.random()-0.5)*1,vy:(Math.random()-0.5)*1,r:1.5,life:1,color:'#fff'});}
+if(animMode=='ledak' && Math.random()<0.1){let x=Math.random()*ac.width,y=Math.random()*ac.height;for(let i=0;i<15;i++){animParts.push({x:x,y:y,vx:(Math.random()-0.5)*10,vy:(Math.random()-0.5)*10,r:2,life:1,color:'#ff5722'});}}
+animParts=animParts.filter(p=>p.life>0);
+animParts.forEach(p=>{
+if(p.type=='meteor'){p.trail.push({x:p.x,y:p.y});if(p.trail.length>12)p.trail.shift();p.trail.forEach((t,i)=>{actx.beginPath();actx.arc(t.x,t.y,2*(i/12),0,Math.PI*2);actx.fillStyle='rgba(255,150,0,'+(i/12)+')';actx.fill();});}
+if(p.type=='sakura'){p.x+=Math.sin(Date.now()/300+p.y)*1;}
+p.x+=p.vx;p.y+=p.vy;if(p.type!='meteor'&&p.type!='sakura')p.vy+=0.05;p.life-=0.01;
+actx.beginPath();if(p.type=='sakura'){actx.ellipse(p.x,p.y,p.r,p.r/2,p.x,0,Math.PI*2);}else{actx.arc(p.x,p.y,p.r,0,Math.PI*2);}actx.fillStyle=p.color||'#fff';actx.globalAlpha=Math.max(p.life,0);actx.fill();actx.globalAlpha=1;
+});
+requestAnimationFrame(loop);
+})();
+}
+document.getElementById('r-anim').addEventListener('change',function(){startAnim();});
+const c=document.getElementById('particles'),ctx=c.getContext('2d');let W,H,parts=[];
+function rs2(){W=c.width=innerWidth;H=c.height=innerHeight}rs2();window.addEventLis
